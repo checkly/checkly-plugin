@@ -24,7 +24,7 @@ const EXPECTED_CHECKLY_SCOPES = [
   "checkly:response-incidents:write",
 ];
 
-test("Checkly MCP requests every supported OAuth scope except environment variable writes", async () => {
+test("Checkly MCP requests exactly the agreed OAuth scopes", async () => {
   const config = JSON.parse(await readFile(join(import.meta.dirname, "..", ".mcp.json"), "utf8"));
 
   assert.deepEqual(config.mcpServers.checkly.scopes, EXPECTED_CHECKLY_SCOPES);
