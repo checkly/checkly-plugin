@@ -18,6 +18,10 @@ const EXPECTED_CHECKLY_SCOPES = [
   "checkly:test-sessions:read",
   "checkly:assets:read",
   "checkly:usage:read",
+  "checkly:on-call:read",
+  "checkly:on-call:write",
+  "checkly:response-incidents:read",
+  "checkly:response-incidents:write",
 ];
 
 test("Checkly MCP requests every supported OAuth scope except environment variable writes", async () => {
