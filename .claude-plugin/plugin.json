@@ -9,6 +9,7 @@
   "homepage": "https://www.checklyhq.com",
   "repository": "https://github.com/checkly/checkly-plugin",
   "license": "Apache-2.0",
+  "privacyPolicyUrl": "https://www.checklyhq.com/privacy/",
   "keywords": [
     "checkly",
     "monitoring",
