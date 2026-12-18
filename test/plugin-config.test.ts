@@ -24,6 +24,7 @@ const EXPECTED_CHECKLY_SCOPES = [
   "checkly:response-incidents:write",
 ];
 
+// Left out on purpose: environment variable writes, error groups, projects and billing.
 test("Checkly MCP requests exactly the agreed OAuth scopes", async () => {
   const config = JSON.parse(await readFile(join(import.meta.dirname, "..", ".mcp.json"), "utf8"));
 
