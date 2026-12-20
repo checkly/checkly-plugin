@@ -102,9 +102,8 @@ export function toPortableManifest(manifest: Manifest): Manifest {
  * tenant - and needs no client registration at all.
  *
  * `defaultScopes` is empty so only `baseScopes` is requested. ChatGPT otherwise
- * falls back to every scope the server advertises, which would grant
- * `checkly:environment-variables:write` and bring back the two environment
- * variable tools that OpenAI's review flagged as soliciting secrets.
+ * falls back to every scope the server advertises, which would grant scopes the
+ * plugin doesn't request, such as `checkly:error-groups:write`.
  */
 export function toPortableMcpConfig(config: McpConfig): McpConfig {
   const mcpServers = Object.fromEntries(

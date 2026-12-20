@@ -254,7 +254,8 @@ describe("createPackage", () => {
     assert.deepEqual(auth.client, { mode: "cimd" });
     assert.deepEqual(auth.baseScopes, JSON.parse(sourceBefore).mcpServers.checkly.scopes);
     // Without this the portal falls back to every scope the server advertises,
-    // which would grant checkly:environment-variables:write again.
+    // which would grant scopes the plugin doesn't request, such as
+    // checkly:error-groups:write.
     assert.deepEqual(auth.defaultScopes, []);
     assert.equal(await readFile(mcpPath, "utf8"), sourceBefore);
   });

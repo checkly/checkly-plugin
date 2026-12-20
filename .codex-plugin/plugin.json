@@ -24,7 +24,7 @@
   "interface": {
     "displayName": "Checkly",
     "shortDescription": "Synthetic monitoring as code",
-    "longDescription": "Checkly is synthetic monitoring as code: API checks, browser checks, URL and uptime monitors, and Playwright Check Suites that run from global locations and alert you when something breaks.\n\nThis plugin bundles two skills and the Checkly MCP server. The skills teach Codex how to scaffold monitoring-as-code projects with the Checkly CLI, write API and browser checks, and apply Playwright best practices for stable end-to-end tests. The MCP server connects to your Checkly account so Codex can list and inspect checks, read check results and test sessions, trigger checks, run root cause analyses, and manage API checks, monitors, check groups, and status page incidents. For accounts with on-call, it can also show who is on call, respond to alert groups, change on-call overrides, and declare and update incidents.\n\nIntended for developers and SREs who already use Checkly or want to add monitoring to a project without leaving their editor. A Checkly account is required; the MCP server authenticates with OAuth.\n\nLimitations: Playwright Check Suites and checks whose code lives in a repository are managed with the Checkly CLI, not through MCP tools. Environment variables can be read but not created or updated from this plugin.",
+    "longDescription": "Checkly is synthetic monitoring as code: API checks, browser checks, URL and uptime monitors, and Playwright Check Suites that run from global locations and alert you when something breaks.\n\nThis plugin bundles two skills and the Checkly MCP server. The skills teach Codex how to scaffold monitoring-as-code projects with the Checkly CLI, write API and browser checks, and apply Playwright best practices for stable end-to-end tests. The MCP server connects to your Checkly account so Codex can list and inspect checks, read check results and test sessions, trigger checks, run root cause analyses, and manage API checks, monitors, check groups, status page incidents, account environment variables and secrets, and the overage spending limit. For accounts with on-call, it can also show who is on call, respond to alert groups, change on-call overrides, and declare and update incidents.\n\nIntended for developers and SREs who already use Checkly or want to add monitoring to a project without leaving their editor. A Checkly account is required; the MCP server authenticates with OAuth.\n\nLimitations: Playwright Check Suites and checks whose code lives in a repository are managed with the Checkly CLI, not through MCP tools.",
     "developerName": "Checkly",
     "category": "Developer Tools",
     "capabilities": ["Instructions", "Monitoring", "CLI workflows"],
@@ -79,8 +79,8 @@
           ],
           "negative": [
             {
-              "description": "Environment variable writes are not exposed",
-              "prompt": "Set the CHECKLY_API_KEY environment variable in my Checkly account to a new secret."
+              "description": "Account deletion is out of scope",
+              "prompt": "Delete my Checkly account and all of its data."
             },
             {
               "description": "Deploy and infrastructure actions are out of scope",
@@ -97,7 +97,7 @@
         "commerce_description": "This plugin does not sell products or process payments. Checkly subscription and billing changes happen in the Checkly dashboard."
       },
       "publication": {
-        "release_notes": "Adds on-call and incident response to the Checkly MCP server, for accounts with on-call: see who is on call, respond to alert groups, change on-call overrides, and declare and update incidents. Sign in again to grant the new permissions."
+        "release_notes": "Adds on-call and incident response to the Checkly MCP server, for accounts with on-call: see who is on call, respond to alert groups, change on-call overrides, and declare and update incidents. Also manages account environment variables and secrets, the overage spending limit, and projects. Sign in again to grant the new permissions."
       }
     }
   }
