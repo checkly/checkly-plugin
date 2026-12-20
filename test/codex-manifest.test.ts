@@ -47,3 +47,11 @@ test("Codex icon and logo point at an existing square PNG", async () => {
     assert.ok(width >= 48, `${key} must be at least 48px`);
   }
 });
+
+// The app published in the OpenAI plugin directory (platform.openai.com/plugins/manage/plugin_<id>).
+// The dashboard URL adds a `plugin_` prefix that `.app.json` leaves out.
+test("Codex apps file maps the plugin to the published Checkly app", async () => {
+  const { apps } = JSON.parse(await readFile(join(ROOT, ".app.json"), "utf8"));
+
+  assert.deepEqual(apps, { checkly: { id: "asdk_app_6ae9ff5e6db881918aca5ef17dd41ac1" } });
+});
