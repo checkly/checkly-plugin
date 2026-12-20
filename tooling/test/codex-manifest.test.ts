@@ -32,8 +32,8 @@ test("Codex listing text stays within OpenAI's final-submission limits", async (
 test("Codex listing declares every URL OpenAI requires for a remote MCP plugin", async () => {
   const { interface: ui } = await readManifest();
 
-  for (const key of ["websiteURL", "supportURL", "privacyPolicyURL", "termsOfServiceURL"]) {
-    assert.match(ui[key] ?? "", /^https:\/\//, `${key} must be an https URL`);
+  for (const field of ["websiteURL", "supportURL", "privacyPolicyURL", "termsOfServiceURL"]) {
+    assert.match(ui[field] ?? "", /^https:\/\//, `${field} must be an https URL`);
   }
 });
 

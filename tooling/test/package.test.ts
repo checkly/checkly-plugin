@@ -24,7 +24,7 @@ describe("selectPackageFiles", () => {
       ".app.json",
       "LICENSE",
       "README.md",
-      "assets/checkly-logo.png",
+      "assets/logo.png",
       "skills/checkly/SKILL.md",
       "skills/playwright-best-practices-for-agents/references/auth.md",
       // dev-only files that must never ship
@@ -45,7 +45,7 @@ describe("selectPackageFiles", () => {
     assert.deepEqual(selectPackageFiles(tracked), [
       "LICENSE",
       "README.md",
-      "assets/checkly-logo.png",
+      "assets/logo.png",
       "skills/checkly/SKILL.md",
       "skills/playwright-best-practices-for-agents/references/auth.md",
     ]);
@@ -75,7 +75,7 @@ describe("toPortableManifest", () => {
       skills: "./skills/",
       mcpServers: "./.mcp.json",
       apps: "./.app.json",
-      interface: { displayName: "Checkly", logo: "./assets/checkly-logo.png" },
+      interface: { displayName: "Checkly", logo: "./assets/logo.png" },
     };
 
     assert.deepEqual(toPortableManifest(source), {
@@ -90,7 +90,7 @@ describe("toPortableManifest", () => {
       keywords: ["checkly"],
       extensions: {
         "com.openai": {
-          interface: { displayName: "Checkly", logo: "./assets/checkly-logo.png" },
+          interface: { displayName: "Checkly", logo: "./assets/logo.png" },
         },
       },
     });
@@ -188,7 +188,7 @@ describe("createPackage", () => {
     assert.deepEqual(entries, [...files].sort());
     assert.ok(entries.includes("plugin.json"));
     assert.ok(entries.includes("mcp.json"));
-    assert.ok(entries.includes("assets/checkly-logo.png"));
+    assert.ok(entries.some((e) => e.startsWith("assets/")));
     assert.ok(entries.includes("skills/checkly/SKILL.md"));
     assert.ok(
       !entries.some((e) => e === ".env" || e.startsWith("test/") || e.startsWith("node_modules/")),
