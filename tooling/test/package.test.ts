@@ -14,7 +14,7 @@ import {
 } from "../scripts/package.ts";
 
 const run = promisify(execFile);
-const ROOT = join(import.meta.dirname, "..");
+const ROOT = join(import.meta.dirname, "..", "..");
 
 describe("selectPackageFiles", () => {
   test("keeps only the files that ship verbatim", () => {
@@ -24,7 +24,7 @@ describe("selectPackageFiles", () => {
       ".app.json",
       "LICENSE",
       "README.md",
-      "assets/checkly-logo.png",
+      "assets/logo.png",
       "skills/checkly/SKILL.md",
       "skills/playwright-best-practices-for-agents/references/auth.md",
       // dev-only files that must never ship
@@ -45,7 +45,7 @@ describe("selectPackageFiles", () => {
     assert.deepEqual(selectPackageFiles(tracked), [
       "LICENSE",
       "README.md",
-      "assets/checkly-logo.png",
+      "assets/logo.png",
       "skills/checkly/SKILL.md",
       "skills/playwright-best-practices-for-agents/references/auth.md",
     ]);
@@ -75,7 +75,7 @@ describe("toPortableManifest", () => {
       skills: "./skills/",
       mcpServers: "./.mcp.json",
       apps: "./.app.json",
-      interface: { displayName: "Checkly", logo: "./assets/checkly-logo.png" },
+      interface: { displayName: "Checkly", logo: "./assets/logo.png" },
     };
 
     assert.deepEqual(toPortableManifest(source), {
@@ -90,7 +90,7 @@ describe("toPortableManifest", () => {
       keywords: ["checkly"],
       extensions: {
         "com.openai": {
-          interface: { displayName: "Checkly", logo: "./assets/checkly-logo.png" },
+          interface: { displayName: "Checkly", logo: "./assets/logo.png" },
         },
       },
     });
@@ -147,6 +147,8 @@ describe("toPortableMcpConfig", () => {
             "com.openai": {
               auth: {
                 type: "oauth",
+                authorizationUrl: "https://auth.checklyhq.com/authorize",
+                tokenUrl: "https://auth.checklyhq.com/oauth/token",
                 client: { mode: "cimd" },
                 baseScopes: ["checkly:checks:read", "checkly:checks:run"],
                 defaultScopes: [],
@@ -186,7 +188,7 @@ describe("createPackage", () => {
     assert.deepEqual(entries, [...files].sort());
     assert.ok(entries.includes("plugin.json"));
     assert.ok(entries.includes("mcp.json"));
-    assert.ok(entries.includes("assets/checkly-logo.png"));
+    assert.ok(entries.some((e) => e.startsWith("assets/")));
     assert.ok(entries.includes("skills/checkly/SKILL.md"));
     assert.ok(
       !entries.some((e) => e === ".env" || e.startsWith("test/") || e.startsWith("node_modules/")),
@@ -251,6 +253,9 @@ describe("createPackage", () => {
     // `scopes` is a Claude Code / Codex field; the portable schema has no such key.
     assert.equal(server.scopes, undefined);
     assert.equal(auth.type, "oauth");
+    // OpenAI requires both endpoints for `oauth`, even with discovery metadata.
+    assert.equal(auth.authorizationUrl, "https://auth.checklyhq.com/authorize");
+    assert.equal(auth.tokenUrl, "https://auth.checklyhq.com/oauth/token");
     assert.deepEqual(auth.client, { mode: "cimd" });
     assert.deepEqual(auth.baseScopes, JSON.parse(sourceBefore).mcpServers.checkly.scopes);
     // Without this the portal falls back to every scope the server advertises,

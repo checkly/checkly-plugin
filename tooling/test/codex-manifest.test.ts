@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { test } from "node:test";
 
-const ROOT = join(import.meta.dirname, "..");
+const ROOT = join(import.meta.dirname, "..", "..");
 
 async function readManifest() {
   return JSON.parse(await readFile(join(ROOT, ".codex-plugin", "plugin.json"), "utf8"));
@@ -32,8 +32,8 @@ test("Codex listing text stays within OpenAI's final-submission limits", async (
 test("Codex listing declares every URL OpenAI requires for a remote MCP plugin", async () => {
   const { interface: ui } = await readManifest();
 
-  for (const key of ["websiteURL", "supportURL", "privacyPolicyURL", "termsOfServiceURL"]) {
-    assert.match(ui[key] ?? "", /^https:\/\//, `${key} must be an https URL`);
+  for (const field of ["websiteURL", "supportURL", "privacyPolicyURL", "termsOfServiceURL"]) {
+    assert.match(ui[field] ?? "", /^https:\/\//, `${field} must be an https URL`);
   }
 });
 

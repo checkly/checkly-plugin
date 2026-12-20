@@ -5,7 +5,8 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs, promisify } from "node:util";
 
-const REPO_ROOT = resolve(fileURLToPath(import.meta.url), "..", "..");
+/** The repo root is the plugin folder; this script lives in `tooling/scripts/`. */
+const REPO_ROOT = resolve(fileURLToPath(import.meta.url), "..", "..", "..");
 const run = promisify(execFile);
 
 /**
@@ -95,6 +96,12 @@ export function toPortableManifest(manifest: Manifest): Manifest {
  * top-level `scopes` key - which the portable schema has no field for - is
  * dropped.
  *
+ * `authorizationUrl` and `tokenUrl` are required for `oauth` even though the
+ * server publishes discovery metadata. They are the endpoints
+ * `auth.checklyhq.com/.well-known/oauth-authorization-server` lists, the
+ * authorization server `api.checklyhq.com/.well-known/oauth-protected-resource/mcp`
+ * names.
+ *
  * `client.mode` is `cimd`: `auth.checklyhq.com` advertises no registration
  * endpoint, so Dynamic Client Registration is unavailable, and a `provided`
  * client would need a client ID we don't have. A Client Identifier Metadata
@@ -119,6 +126,8 @@ export function toPortableMcpConfig(config: McpConfig): McpConfig {
                 "com.openai": {
                   auth: {
                     type: "oauth",
+                    authorizationUrl: "https://auth.checklyhq.com/authorize",
+                    tokenUrl: "https://auth.checklyhq.com/oauth/token",
                     client: { mode: "cimd" },
                     baseScopes: scopes,
                     defaultScopes: [],

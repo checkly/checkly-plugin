@@ -1,10 +1,14 @@
 # Contributing
 
+## Dev tooling lives in `tooling/`
+
+The repo root is the plugin folder that Claude Code, Codex and Cursor install, so it must not hold a `package.json` or lockfile: Claude Code would install those dependencies on every user's machine, and the Claude plugin directory holds a plugin that does. The npm scripts, tests, TypeScript and lint config all live in [`tooling/`](tooling/). Run `npm install` and every `npm run …` command there, or from the root with `npm --prefix tooling run …`.
+
 ## Two kinds of skills
 
 Skills in this repo come in two flavours:
 
-1. **Externally-authored** — the skill is authored in another Checkly repo and mirrored here automatically. Listed in [`skills.config.ts`](skills.config.ts). **Do not edit these files in this repo** — the entire `skills/<name>/` directory is wiped and rewritten on every sync, so your changes will be overwritten. Open a PR against the source repo instead.
+1. **Externally-authored** — the skill is authored in another Checkly repo and mirrored here automatically. Listed in [`tooling/skills.config.ts`](tooling/skills.config.ts). **Do not edit these files in this repo** — the entire `skills/<name>/` directory is wiped and rewritten on every sync, so your changes will be overwritten. Open a PR against the source repo instead.
 2. **Plugin-native** — the skill is authored here directly. Anything under `skills/<name>/` that is _not_ listed in `skills.config.ts` falls into this bucket.
 
 For example, the `checkly` skill is externally-authored; it lives at [`checkly/checkly-cli`](https://github.com/checkly/checkly-cli/tree/main/skills/checkly).
@@ -13,7 +17,7 @@ For example, the `checkly` skill is externally-authored; it lives at [`checkly/c
 
 ## Adding an externally-authored skill
 
-1. Add an entry to the `skills` array in `skills.config.ts`:
+1. Add an entry to the `skills` array in `tooling/skills.config.ts`:
    ```ts
    {
      name: "<skill-name>",
@@ -26,7 +30,7 @@ For example, the `checkly` skill is externally-authored; it lives at [`checkly/c
    ```
    The sync mirrors the **entire** `source.path` directory — every file under it, including nested directories like `references/`. There is no per-file list to maintain; files added or removed upstream flow through on the next sync. `ref` is required: point it at a branch (e.g. `main`) to track the latest, or a tag/SHA to pin a fixed version.
 2. Run `npm run sync` to pull the files locally.
-3. Commit `skills.config.ts` and `skills/<skill-name>/` together.
+3. Commit `tooling/skills.config.ts` and `skills/<skill-name>/` together.
 
 ## Adding a plugin-native skill
 
@@ -45,11 +49,11 @@ To add one:
 
 ## How syncing works
 
-`scripts/sync.ts` reads `skills.config.ts` and, for each skill, lists every file under `source.path` at `source.ref` via the GitHub git-trees API, then fetches each file from `raw.githubusercontent.com`. It wipes and rewrites `skills/<name>/` so files removed upstream are removed here too. There is no transform — what's upstream lands here verbatim. If the git tree comes back truncated (a very large repo), the sync fails loudly rather than mirror an incomplete skill.
+`tooling/scripts/sync.ts` reads `tooling/skills.config.ts` and, for each skill, lists every file under `source.path` at `source.ref` via the GitHub git-trees API, then fetches each file from `raw.githubusercontent.com`. It wipes and rewrites `skills/<name>/` so files removed upstream are removed here too. There is no transform — what's upstream lands here verbatim. If the git tree comes back truncated (a very large repo), the sync fails loudly rather than mirror an incomplete skill.
 
 Set `GITHUB_TOKEN` in the environment to authenticate the git-trees calls and avoid the low anonymous rate limit. CI passes the Actions token automatically; locally it is only needed if you hit the limit.
 
-To change the ref a synced skill tracks, edit its `source.ref` in `skills.config.ts` and run:
+To change the ref a synced skill tracks, edit its `source.ref` in `tooling/skills.config.ts` and run (from `tooling/`):
 
 ```bash
 npm run sync
@@ -59,10 +63,10 @@ The sync also runs in CI via `.github/workflows/sync.yml`, on a daily schedule p
 
 ## Git hooks
 
-`simple-git-hooks` installs two hooks, wired up automatically by the `postinstall` script the first time you run `npm install`:
+`simple-git-hooks` installs two hooks, wired up automatically by the `postinstall` script the first time you run `npm install` in `tooling/`. The hook commands live in `tooling/simple-git-hooks.json`; git runs them from the repo root, so they call into `tooling/`:
 
 - `pre-commit` runs `npm run lint`, `npm run format:check`, and `npm run typecheck`.
-- `commit-msg` runs `commitlint` against the [Conventional Commits](https://www.conventionalcommits.org/) spec (header capped at 100 chars). See `commitlint.config.js`.
+- `commit-msg` runs `commitlint` against the [Conventional Commits](https://www.conventionalcommits.org/) spec (header capped at 100 chars). See `tooling/commitlint.config.js`.
 
 If the pre-commit hook fails on `format:check`, run `npm run format` and re-stage. To bypass the hooks for a single commit (rarely needed), set `SKIP_SIMPLE_GIT_HOOKS=1`.
 
@@ -74,4 +78,4 @@ Each of the three plugin manifests carries its own `version` field:
 - `.cursor-plugin/plugin.json`
 - `.plugin/plugin.json`
 
-Keep them in sync with the version in `package.json` when cutting a release.
+Keep them in sync with the version in `tooling/package.json` when cutting a release.

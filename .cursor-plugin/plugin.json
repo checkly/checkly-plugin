@@ -1,6 +1,6 @@
 {
   "name": "checkly",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "description": "Checkly skills for creating, testing, and managing monitoring checks with AI coding agents.",
   "author": {
     "name": "Checkly",

@@ -11,10 +11,13 @@ Checkly skills for AI coding agents packaged as a single plugin that targets Cod
 .plugin/             Generic agent plugin manifest
 skills/              Skills (one directory per skill)
 .mcp.json            Checkly MCP server configuration
-scripts/sync.ts      Pulls externally-authored skills from their source repos
-scripts/package.ts   Builds the ZIP for OpenAI plugin submission
-skills.config.ts     Declares where each externally-authored skill comes from
+tooling/             Dev tooling (npm scripts, tests); never part of the installed plugin
+tooling/scripts/sync.ts     Pulls externally-authored skills from their source repos
+tooling/scripts/package.ts  Builds the ZIP for OpenAI plugin submission
+tooling/skills.config.ts    Declares where each externally-authored skill comes from
 ```
+
+The repo root is the plugin folder that every marketplace installs, so it holds no `package.json` or lockfile: Claude Code would install those dependencies on every user's machine. All dev tooling lives in `tooling/`; run its npm commands from there (or with `npm --prefix tooling`).
 
 ## Installing
 
@@ -58,7 +61,7 @@ Point Cursor at this repo to install the plugin.
 ## Packaging for OpenAI submission
 
 ```
-npm run package
+npm --prefix tooling run package
 ```
 
 Writes `dist/checkly-plugin-<version>.zip` as an Agent Plugins portable package: a root `plugin.json` and `mcp.json` generated from the repo's compatibility manifests, plus `skills/`, `assets/`, `LICENSE`, and `README.md`. The verbatim file list comes from `git ls-files`, so untracked files such as `.env` never end up in the archive.
@@ -73,7 +76,7 @@ Upload the ZIP at the [OpenAI plugin dashboard](https://developers.openai.com/pl
 
 ## Adding more
 
-- **Externally-authored** (lives in another repo, synced here): add an entry to [`skills.config.ts`](skills.config.ts) and run `npm run sync`.
+- **Externally-authored** (lives in another repo, synced here): add an entry to [`tooling/skills.config.ts`](tooling/skills.config.ts) and run `npm --prefix tooling run sync`.
 - **Plugin-native** (authored here directly): drop a `skills/<name>/SKILL.md` into the `skills/` directory.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for details.

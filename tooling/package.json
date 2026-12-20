@@ -1,6 +1,6 @@
 {
   "name": "@checkly/checkly-plugin",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "private": true,
   "description": "Checkly skills for creating, testing, and managing monitoring checks with AI coding agents.",
   "license": "Apache-2.0",
@@ -16,9 +16,9 @@
     "typecheck": "tsc --noEmit",
     "lint": "oxlint",
     "lint:fix": "oxlint --fix",
-    "format": "oxfmt .",
-    "format:check": "oxfmt --check .",
-    "postinstall": "simple-git-hooks"
+    "format": "cd .. && tooling/node_modules/.bin/oxfmt .",
+    "format:check": "cd .. && tooling/node_modules/.bin/oxfmt --check .",
+    "postinstall": "cd .. && tooling/node_modules/.bin/simple-git-hooks tooling/simple-git-hooks.json"
   },
   "devDependencies": {
     "@commitlint/cli": "^20.5.3",
@@ -29,10 +29,6 @@
     "oxlint": "^1.66.0",
     "simple-git-hooks": "^2.13.1",
     "typescript": "^5.6.0"
-  },
-  "simple-git-hooks": {
-    "commit-msg": "npx commitlint --edit",
-    "pre-commit": "npm run lint && npm run format:check && npm run typecheck"
   },
   "engines": {
     "node": ">=24"
