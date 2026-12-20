@@ -18,7 +18,6 @@
         "checkly:test-sessions:read",
         "checkly:assets:read",
         "checkly:usage:read",
-        "checkly:projects:read",
         "checkly:billing:read",
         "checkly:billing:write",
         "checkly:on-call:read",

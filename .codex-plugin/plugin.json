@@ -97,7 +97,7 @@
         "commerce_description": "This plugin does not sell products or process payments. Checkly subscriptions and payment methods are managed in the Checkly dashboard; the plugin can only read and set the account's overage spending limit."
       },
       "publication": {
-        "release_notes": "Adds on-call and incident response to the Checkly MCP server, for accounts with on-call: see who is on call, respond to alert groups, change on-call overrides, and declare and update incidents. Also reads and sets the overage spending limit, and lists projects. Sign in again to grant the new permissions."
+        "release_notes": "Adds on-call and incident response to the Checkly MCP server, for accounts with on-call: see who is on call, respond to alert groups, change on-call overrides, and declare and update incidents. Also reads and sets the overage spending limit. Sign in again to grant the new permissions."
       }
     }
   }
