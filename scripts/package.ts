@@ -103,7 +103,8 @@ export function toPortableManifest(manifest: Manifest): Manifest {
  *
  * `defaultScopes` is empty so only `baseScopes` is requested. ChatGPT otherwise
  * falls back to every scope the server advertises, which would grant scopes the
- * plugin doesn't request, such as `checkly:error-groups:write`.
+ * plugin doesn't request, such as `checkly:environment-variables:write`, whose
+ * tools OpenAI's review flagged as soliciting secrets.
  */
 export function toPortableMcpConfig(config: McpConfig): McpConfig {
   const mcpServers = Object.fromEntries(
