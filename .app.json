@@ -1,7 +1,7 @@
 {
   "apps": {
-    "dev-6a7f1a35851c8191bdbe13198470e8c6": {
-      "id": "asdk_app_6a7f1a35851c8191bdbe13198470e8c6"
+    "checkly": {
+      "id": "asdk_app_6ae9ff5e6db881918aca5ef17dd41ac1"
     }
   }
 }

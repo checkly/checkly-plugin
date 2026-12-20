@@ -24,7 +24,7 @@
   "interface": {
     "displayName": "Checkly",
     "shortDescription": "Synthetic monitoring as code",
-    "longDescription": "Checkly is synthetic monitoring as code: API checks, browser checks, URL and uptime monitors, and Playwright Check Suites that run from global locations and alert you when something breaks.\n\nThis plugin bundles two skills and the Checkly MCP server. The skills teach Codex how to scaffold monitoring-as-code projects with the Checkly CLI, write API and browser checks, and apply Playwright best practices for stable end-to-end tests. The MCP server connects to your Checkly account so Codex can list and inspect checks, read check results and test sessions, trigger checks, run root cause analyses, and manage API checks, monitors, check groups, status page incidents, account environment variables and secrets, and the overage spending limit. For accounts with on-call, it can also show who is on call, respond to alert groups, change on-call overrides, and declare and update incidents.\n\nIntended for developers and SREs who already use Checkly or want to add monitoring to a project without leaving their editor. A Checkly account is required; the MCP server authenticates with OAuth.\n\nLimitations: Playwright Check Suites and checks whose code lives in a repository are managed with the Checkly CLI, not through MCP tools.",
+    "longDescription": "Checkly is synthetic monitoring as code: API checks, browser checks, URL and uptime monitors, and Playwright Check Suites that run from global locations and alert you when something breaks.\n\nThis plugin bundles two skills and the Checkly MCP server. The skills teach Codex how to scaffold monitoring-as-code projects with the Checkly CLI, write API and browser checks, and apply Playwright best practices for stable end-to-end tests. The MCP server connects to your Checkly account so Codex can list and inspect checks, read check results and test sessions, trigger checks, run root cause analyses, and manage API checks, monitors, check groups, status page incidents, and the overage spending limit. For accounts with on-call, it can also show who is on call, respond to alert groups, change on-call overrides, and declare and update incidents.\n\nIntended for developers and SREs who already use Checkly or want to add monitoring to a project without leaving their editor. A Checkly account is required; the MCP server authenticates with OAuth.\n\nLimitations: Playwright Check Suites and checks whose code lives in a repository are managed with the Checkly CLI, not through MCP tools. Environment variables can be read but not created or updated from this plugin.",
     "developerName": "Checkly",
     "category": "Developer Tools",
     "capabilities": ["Instructions", "Monitoring", "CLI workflows"],
@@ -94,10 +94,10 @@
         },
         "demo_recording_url": "https://drive.google.com/file/d/1jhFK6kTJuk22ph2m7L-fcqaWPR6rbOd7/view?usp=sharing",
         "commerce": false,
-        "commerce_description": "This plugin does not sell products or process payments. Checkly subscription and billing changes happen in the Checkly dashboard."
+        "commerce_description": "This plugin does not sell products or process payments. Checkly subscriptions and payment methods are managed in the Checkly dashboard; the plugin can only read and set the account's overage spending limit."
       },
       "publication": {
-        "release_notes": "Adds on-call and incident response to the Checkly MCP server, for accounts with on-call: see who is on call, respond to alert groups, change on-call overrides, and declare and update incidents. Also manages account environment variables and secrets, the overage spending limit, and projects. Sign in again to grant the new permissions."
+        "release_notes": "Adds on-call and incident response to the Checkly MCP server, for accounts with on-call: see who is on call, respond to alert groups, change on-call overrides, and declare and update incidents. Also reads and sets the overage spending limit. Sign in again to grant the new permissions."
       }
     }
   }

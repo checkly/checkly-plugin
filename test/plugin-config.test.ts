@@ -12,15 +12,12 @@ const EXPECTED_CHECKLY_SCOPES = [
   "checkly:incidents:read",
   "checkly:incidents:write",
   "checkly:environment-variables:read",
-  "checkly:environment-variables:write",
   "checkly:status-pages:read",
   "checkly:rca:read",
   "checkly:rca:run",
   "checkly:test-sessions:read",
   "checkly:assets:read",
   "checkly:usage:read",
-  "checkly:projects:read",
-  "checkly:projects:write",
   "checkly:billing:read",
   "checkly:billing:write",
   "checkly:on-call:read",
@@ -29,7 +26,9 @@ const EXPECTED_CHECKLY_SCOPES = [
   "checkly:response-incidents:write",
 ];
 
-// Left out on purpose: error groups.
+// Left out on purpose: error groups, environment variable writes (OpenAI review
+// flagged the write tools as soliciting secrets) and projects (Checkly Errors:
+// reads return ingest keys, writes mint and revoke them).
 test("Checkly MCP requests exactly the agreed OAuth scopes", async () => {
   const config = JSON.parse(await readFile(join(import.meta.dirname, "..", ".mcp.json"), "utf8"));
 
