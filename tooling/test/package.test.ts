@@ -147,6 +147,8 @@ describe("toPortableMcpConfig", () => {
             "com.openai": {
               auth: {
                 type: "oauth",
+                authorizationUrl: "https://auth.checklyhq.com/authorize",
+                tokenUrl: "https://auth.checklyhq.com/oauth/token",
                 client: { mode: "cimd" },
                 baseScopes: ["checkly:checks:read", "checkly:checks:run"],
                 defaultScopes: [],
@@ -251,6 +253,9 @@ describe("createPackage", () => {
     // `scopes` is a Claude Code / Codex field; the portable schema has no such key.
     assert.equal(server.scopes, undefined);
     assert.equal(auth.type, "oauth");
+    // OpenAI requires both endpoints for `oauth`, even with discovery metadata.
+    assert.equal(auth.authorizationUrl, "https://auth.checklyhq.com/authorize");
+    assert.equal(auth.tokenUrl, "https://auth.checklyhq.com/oauth/token");
     assert.deepEqual(auth.client, { mode: "cimd" });
     assert.deepEqual(auth.baseScopes, JSON.parse(sourceBefore).mcpServers.checkly.scopes);
     // Without this the portal falls back to every scope the server advertises,
