@@ -14,7 +14,7 @@ import {
 } from "../scripts/package.ts";
 
 const run = promisify(execFile);
-const ROOT = join(import.meta.dirname, "..");
+const ROOT = join(import.meta.dirname, "..", "..");
 
 describe("selectPackageFiles", () => {
   test("keeps only the files that ship verbatim", () => {

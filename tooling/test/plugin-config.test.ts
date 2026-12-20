@@ -30,7 +30,9 @@ const EXPECTED_CHECKLY_SCOPES = [
 // flagged the write tools as soliciting secrets) and projects (Checkly Errors:
 // reads return ingest keys, writes mint and revoke them).
 test("Checkly MCP requests exactly the agreed OAuth scopes", async () => {
-  const config = JSON.parse(await readFile(join(import.meta.dirname, "..", ".mcp.json"), "utf8"));
+  const config = JSON.parse(
+    await readFile(join(import.meta.dirname, "..", "..", ".mcp.json"), "utf8"),
+  );
 
   assert.deepEqual(config.mcpServers.checkly.scopes, EXPECTED_CHECKLY_SCOPES);
 });

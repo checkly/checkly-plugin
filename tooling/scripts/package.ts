@@ -5,7 +5,8 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs, promisify } from "node:util";
 
-const REPO_ROOT = resolve(fileURLToPath(import.meta.url), "..", "..");
+/** The repo root is the plugin folder; this script lives in `tooling/scripts/`. */
+const REPO_ROOT = resolve(fileURLToPath(import.meta.url), "..", "..", "..");
 const run = promisify(execFile);
 
 /**

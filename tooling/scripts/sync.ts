@@ -3,7 +3,9 @@ import { dirname, join, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 
-const REPO_ROOT = resolve(fileURLToPath(import.meta.url), "..", "..");
+/** The repo root is the plugin folder; this script lives in `tooling/scripts/`. */
+const REPO_ROOT = resolve(fileURLToPath(import.meta.url), "..", "..", "..");
+const TOOLING_ROOT = resolve(REPO_ROOT, "tooling");
 
 export type Source = {
   /** GitHub repo in <owner>/<name> form. */
@@ -180,7 +182,7 @@ async function main() {
       config: { type: "string", default: "skills.config.ts" },
     },
   });
-  const configPath = resolve(REPO_ROOT, values.config ?? "skills.config.ts");
+  const configPath = resolve(TOOLING_ROOT, values.config ?? "skills.config.ts");
   const config = await loadConfig(configPath);
   const written = await sync({ config });
   for (const { skill, file, url } of written) {

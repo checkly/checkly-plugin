@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { test } from "node:test";
 
-const ROOT = join(import.meta.dirname, "..");
+const ROOT = join(import.meta.dirname, "..", "..");
 
 async function readManifest() {
   return JSON.parse(await readFile(join(ROOT, ".codex-plugin", "plugin.json"), "utf8"));

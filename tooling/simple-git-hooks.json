@@ -1,0 +1,4 @@
+{
+  "commit-msg": "tooling/node_modules/.bin/commitlint --cwd tooling --edit \"$1\"",
+  "pre-commit": "npm --prefix tooling run lint && npm --prefix tooling run format:check && npm --prefix tooling run typecheck"
+}
