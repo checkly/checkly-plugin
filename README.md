@@ -29,9 +29,8 @@ The plugin connects to the Checkly MCP server at `https://api.checklyhq.com/mcp`
 - **Publish:** create, update and resolve incidents on your status pages, which can be public and can notify their subscribers; post incident updates.
 - **Change access and on-call duty:** invite new members to your account with a role you choose (admin, read-write, read-run or read-only); put teammates on call in place of the schedule.
 - **Manage incidents and alerts:** declare and update incidents, link Slack channels to them, and acknowledge, snooze or resolve alert groups.
-- **Billing:** the plugin requests the `checkly:billing:write` scope, so tools that change billing settings can act on your account's billing.
 
-The server asks you to confirm before it runs most of these actions. The plugin requests only the OAuth scopes listed in [`.mcp.json`](.mcp.json); it does not request the scopes for writing environment variables or projects.
+The server asks you to confirm before it runs most of these actions. The plugin requests only the OAuth scopes listed in [`.mcp.json`](.mcp.json); it does not request the scopes for writing environment variables, projects or billing, so it cannot change your plan or pay for anything.
 
 ## Installing
 

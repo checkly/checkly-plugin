@@ -19,7 +19,6 @@ const EXPECTED_CHECKLY_SCOPES = [
   "checkly:assets:read",
   "checkly:usage:read",
   "checkly:billing:read",
-  "checkly:billing:write",
   "checkly:on-call:read",
   "checkly:on-call:write",
   "checkly:response-incidents:read",
@@ -28,7 +27,9 @@ const EXPECTED_CHECKLY_SCOPES = [
 
 // Left out on purpose: error groups, environment variable writes (OpenAI review
 // flagged the write tools as soliciting secrets) and projects (Checkly Errors:
-// reads return ingest keys, writes mint and revoke them).
+// reads return ingest keys, writes mint and revoke them) and billing writes
+// (the Claude plugin directory refuses tools that can pay unless the listing
+// describes them, and the plugin has no use for them).
 test("Checkly MCP requests exactly the agreed OAuth scopes", async () => {
   const config = JSON.parse(
     await readFile(join(import.meta.dirname, "..", "..", ".mcp.json"), "utf8"),
