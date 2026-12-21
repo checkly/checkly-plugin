@@ -115,6 +115,76 @@ export function toPortableManifest(manifest: Manifest): Manifest {
  * plugin doesn't request, such as `checkly:environment-variables:write`, whose
  * tools OpenAI's review flagged as soliciting secrets.
  */
+/**
+ * The OAuth settings the portal discovered when the live 1.0.0 version was
+ * connected, from `api.checklyhq.com/.well-known/oauth-protected-resource/mcp`
+ * and `auth.checklyhq.com/.well-known/openid-configuration`. A ZIP whose auth
+ * block leaves them out stages them as "Removed": the portal says settings
+ * "come from mcp.json" and Removed ones "will be cleared or reset to their
+ * defaults when you go live". Staged without them, reconnecting failed on
+ * Checkly's sign-in page; the likely cause is the missing `resource`, which
+ * gives the `checkly:*` scopes their audience. Keep these in step with the two
+ * discovery documents.
+ */
+const DISCOVERED_AUTH = {
+  resource: "https://api.checklyhq.com/mcp",
+  authorizationServerBase: "https://auth.checklyhq.com/",
+  scopesSupported: [
+    "checkly:account:read",
+    "checkly:account:invite",
+    "checkly:checks:read",
+    "checkly:checks:write",
+    "checkly:checks:run",
+    "checkly:incidents:read",
+    "checkly:incidents:write",
+    "checkly:environment-variables:read",
+    "checkly:environment-variables:write",
+    "checkly:status-pages:read",
+    "checkly:rca:read",
+    "checkly:rca:run",
+    "checkly:test-sessions:read",
+    "checkly:assets:read",
+    "checkly:usage:read",
+    "checkly:error-groups:read",
+    "checkly:error-groups:write",
+    "checkly:projects:read",
+    "checkly:projects:write",
+    "checkly:billing:read",
+    "checkly:billing:write",
+    "checkly:on-call:read",
+    "checkly:on-call:write",
+    "checkly:response-incidents:read",
+    "checkly:response-incidents:write",
+  ],
+  revocationUrl: "https://auth.checklyhq.com/oauth/revoke",
+  tokenEndpointAuthMethodsSupported: [
+    "client_secret_basic",
+    "client_secret_post",
+    "private_key_jwt",
+    "none",
+  ],
+  authorizationResponseIssParameterSupported: true,
+  oidcEnabled: true,
+  oidcConfigurationUrl: "https://auth.checklyhq.com/.well-known/openid-configuration",
+  oidcUserinfoEndpoint: "https://auth.checklyhq.com/userinfo",
+  oidcScopesSupported: [
+    "address",
+    "created_at",
+    "email",
+    "email_verified",
+    "family_name",
+    "given_name",
+    "identities",
+    "name",
+    "nickname",
+    "offline_access",
+    "openid",
+    "phone",
+    "picture",
+    "profile",
+  ],
+};
+
 export function toPortableMcpConfig(config: McpConfig): McpConfig {
   const mcpServers = Object.fromEntries(
     Object.entries(config.mcpServers).map(([name, { type, scopes, ...server }]) => [
@@ -133,6 +203,7 @@ export function toPortableMcpConfig(config: McpConfig): McpConfig {
                     client: { mode: "cimd" },
                     baseScopes: scopes,
                     defaultScopes: [],
+                    ...DISCOVERED_AUTH,
                   },
                 },
               },
