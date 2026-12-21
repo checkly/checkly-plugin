@@ -19,7 +19,6 @@
         "checkly:assets:read",
         "checkly:usage:read",
         "checkly:billing:read",
-        "checkly:billing:write",
         "checkly:on-call:read",
         "checkly:on-call:write",
         "checkly:response-incidents:read",
