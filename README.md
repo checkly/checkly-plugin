@@ -19,6 +19,20 @@ tooling/skills.config.ts    Declares where each externally-authored skill comes 
 
 The repo root is the plugin folder that every marketplace installs, so it holds no `package.json` or lockfile: Claude Code would install those dependencies on every user's machine. All dev tooling lives in `tooling/`; run its npm commands from there (or with `npm --prefix tooling`).
 
+## What the Checkly MCP server can do in your account
+
+The plugin connects to the Checkly MCP server at `https://api.checklyhq.com/mcp`. After you sign in with Checkly, its tools act in your Checkly account, as you, with your account role. Besides reading checks, results, incidents and usage, they can:
+
+- **Delete:** permanently delete checks and check groups, including their result history; delete on-call overrides.
+- **Create and change:** create and update checks, monitors and check groups; run checks on demand, which uses your check quota; start root cause analyses.
+- **Send and notify people:** page a teammate about an alert by call, text or push; escalate alert groups; send account invitation emails.
+- **Publish:** create, update and resolve incidents on your status pages, which can be public and can notify their subscribers; post incident updates.
+- **Change access and on-call duty:** invite new members to your account with a role you choose (admin, read-write, read-run or read-only); put teammates on call in place of the schedule.
+- **Manage incidents and alerts:** declare and update incidents, link Slack channels to them, and acknowledge, snooze or resolve alert groups.
+- **Billing:** the plugin requests the `checkly:billing:write` scope, so tools that change billing settings can act on your account's billing.
+
+The server asks you to confirm before it runs most of these actions. The plugin requests only the OAuth scopes listed in [`.mcp.json`](.mcp.json); it does not request the scopes for writing environment variables or projects.
+
 ## Installing
 
 ### Codex
