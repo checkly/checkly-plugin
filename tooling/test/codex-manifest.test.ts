@@ -9,11 +9,6 @@ async function readManifest() {
   return JSON.parse(await readFile(join(ROOT, ".codex-plugin", "plugin.json"), "utf8"));
 }
 
-function pngDimensions(buffer: Buffer) {
-  assert.equal(buffer.subarray(1, 4).toString("ascii"), "PNG", "expected a PNG file");
-  return { width: buffer.readUInt32BE(16), height: buffer.readUInt32BE(20) };
-}
-
 // Limits from https://developers.openai.com/plugins/deploy/submission-errors
 test("Codex listing text stays within OpenAI's final-submission limits", async () => {
   const { interface: ui } = await readManifest();
@@ -37,15 +32,13 @@ test("Codex listing declares every URL OpenAI requires for a remote MCP plugin",
   }
 });
 
-test("Codex icon and logo point at an existing square PNG", async () => {
+test("Codex icon and logo point at the one image the plugin ships", async () => {
   const { interface: ui } = await readManifest();
 
-  for (const key of ["composerIcon", "logo"]) {
-    assert.match(ui[key], /^\.\/assets\/.+\.png$/, `${key} must be a ./assets PNG`);
-    const { width, height } = pngDimensions(await readFile(join(ROOT, ui[key])));
-    assert.equal(width, height, `${key} must be square`);
-    assert.ok(width >= 48, `${key} must be at least 48px`);
-  }
+  // OpenAI's square-PNG requirement is met in the ZIP: see package.test.ts.
+  assert.equal(ui.composerIcon, ui.logo);
+  assert.match(ui.logo, /^\.\/assets\/[^/]+\.svg$/, "logo must be an ./assets SVG");
+  assert.match(await readFile(join(ROOT, ui.logo), "utf8"), /^<svg[\s>]/);
 });
 
 // The app published in the OpenAI plugin directory (platform.openai.com/plugins/manage/plugin_<id>).

@@ -216,7 +216,13 @@ describe("createPackage", () => {
     assert.equal(packaged.apps, undefined);
     assert.equal(packaged.mcpServers, undefined);
     assert.equal(packaged.skills, undefined);
-    assert.deepEqual(packaged.extensions["com.openai"].interface, source.interface);
+    // Only the logo paths change: they point at the PNG rendered into the ZIP.
+    const png = source.interface.logo.replace(/\.svg$/, ".png");
+    assert.deepEqual(packaged.extensions["com.openai"].interface, {
+      ...source.interface,
+      composerIcon: png,
+      logo: png,
+    });
     // Review material lives in the ZIP: the portal shows it read-only.
     const review = packaged.extensions["com.openai"].review;
     // A remote MCP submission needs a demo recording, and the upload endpoint
@@ -233,6 +239,34 @@ describe("createPackage", () => {
       assert.ok(c.description && c.prompt);
     }
     assert.equal(await readFile(manifestPath, "utf8"), sourceBefore);
+  });
+
+  test("ships the Codex logo as a square PNG rendered from the repo's SVG", async () => {
+    const outFile = join(dir, "plugin.zip");
+    const { interface: ui } = JSON.parse(
+      await readFile(join(ROOT, ".codex-plugin", "plugin.json"), "utf8"),
+    );
+
+    const files = await createPackage({ root: ROOT, outFile });
+
+    const { stdout } = await run("unzip", ["-p", outFile, "plugin.json"]);
+    const packaged = JSON.parse(stdout).extensions["com.openai"].interface;
+    const png = ui.logo.replace(/\.svg$/, ".png");
+    assert.equal(packaged.logo, png);
+    assert.equal(packaged.composerIcon, png);
+
+    const entry = png.replace(/^\.\//, "");
+    assert.ok(files.includes(entry));
+    assert.ok(!files.includes(ui.logo.replace(/^\.\//, "")), "the SVG stays out of the ZIP");
+    const { stdout: image } = await run("unzip", ["-p", outFile, entry], {
+      encoding: "buffer",
+    });
+    // OpenAI wants a square PNG: https://developers.openai.com/plugins/deploy/submission-errors
+    assert.equal(image.subarray(1, 4).toString("ascii"), "PNG", "expected a PNG file");
+    const width = image.readUInt32BE(16);
+    const height = image.readUInt32BE(20);
+    assert.equal(width, height, "logo must be square");
+    assert.ok(width >= 512, `logo must be at least 512px, got ${width}`);
   });
 
   test("writes a portable mcp.json without touching the repo file", async () => {
