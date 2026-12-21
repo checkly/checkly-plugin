@@ -61,6 +61,18 @@ npm run sync
 
 The sync also runs in CI via `.github/workflows/sync.yml`, on a daily schedule plus manual `workflow_dispatch`. The workflow runs `npm run sync` against whatever refs are pinned in `skills.config.ts` and commits any changes directly to `main`. CI does not change the refs — that's a manual edit to `skills.config.ts`.
 
+## Images
+
+The Claude plugin directory refuses an update whose images differ from the live version's. The plugin therefore ships exactly one image, the SVG logo the live version shipped, byte for byte, and `tooling/test/directory-images.test.ts` guards that. Don't add, change, or rename images, including a listing icon: the directory takes the icon from the first submission only.
+
+OpenAI's submission needs a square PNG logo, so `npm run package` renders one from the SVG into the ZIP. The PNG is never committed.
+
+To run the plugin directory's local checks:
+
+```bash
+claude plugin validate . --profile directory
+```
+
 ## Git hooks
 
 `simple-git-hooks` installs two hooks, wired up automatically by the `postinstall` script the first time you run `npm install` in `tooling/`. The hook commands live in `tooling/simple-git-hooks.json`; git runs them from the repo root, so they call into `tooling/`:

@@ -34,3 +34,8 @@ jobs:
       - name: Unit tests
         run: npm test
         working-directory: tooling
+
+      # The Claude plugin directory's local checks. It runs more (safety scan,
+      # policy review) on submission.
+      - name: Plugin directory checks
+        run: npx --yes @anthropic-ai/claude-code@2.1.353 plugin validate . --profile directory
