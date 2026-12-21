@@ -38,8 +38,8 @@
       "Investigate failing Checkly checks."
     ],
     "brandColor": "#0075FF",
-    "composerIcon": "./assets/checkly-logo.png",
-    "logo": "./assets/checkly-logo.png"
+    "composerIcon": "./assets/checkly-logo.svg",
+    "logo": "./assets/checkly-logo.svg"
   },
   "extensions": {
     "com.openai": {

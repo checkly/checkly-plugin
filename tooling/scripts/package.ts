@@ -5,6 +5,8 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs, promisify } from "node:util";
 
+import { Resvg } from "@resvg/resvg-js";
+
 /** The repo root is the plugin folder; this script lives in `tooling/scripts/`. */
 const REPO_ROOT = resolve(fileURLToPath(import.meta.url), "..", "..", "..");
 const run = promisify(execFile);
@@ -142,6 +144,63 @@ export function toPortableMcpConfig(config: McpConfig): McpConfig {
   return { $schema: MCP_SCHEMA, mcpServers };
 }
 
+/** Side of the square PNG logos rendered into the ZIP. */
+const LOGO_SIZE = 512;
+
+/**
+ * Make an SVG square by widening its viewBox around the drawing and dropping
+ * its fixed width and height, so it renders square without being stretched.
+ */
+export function squareSvg(svg: string): string {
+  const root = svg.match(/<svg\b[^>]*>/)?.[0];
+  const viewBox = root?.match(/\bviewBox="([^"]+)"/)?.[1];
+  if (!root || !viewBox) throw new Error("the logo SVG needs a viewBox on its root element");
+  const [x, y, width, height] = viewBox
+    .trim()
+    .split(/[\s,]+/)
+    .map(Number);
+  const size = Math.max(width, height);
+  const square = [x - (size - width) / 2, y - (size - height) / 2, size, size].join(" ");
+  const squared = root
+    .replace(/\s(width|height)="[^"]*"/g, "")
+    .replace(/\bviewBox="[^"]+"/, `viewBox="${square}"`);
+  return svg.replace(root, squared);
+}
+
+type RenderedImage = { source: string; entry: string; data: Buffer };
+
+/**
+ * OpenAI's submission wants square PNGs for `logo` and `composerIcon`, but the
+ * Claude plugin directory refuses an update whose images differ from the live
+ * version's, and that version ships one SVG. The repo keeps the SVG; the ZIP
+ * gets a square PNG rendered from it, and the portable manifest points there.
+ */
+export async function rasterizeInterfaceSvgs(
+  root: string,
+  ui: Record<string, unknown> = {},
+): Promise<{ interface: Record<string, unknown>; images: RenderedImage[] }> {
+  const images = new Map<string, RenderedImage>();
+  const rewritten: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(ui)) {
+    if (typeof value !== "string" || !/^\.\/.+\.svg$/.test(value)) {
+      rewritten[key] = value;
+      continue;
+    }
+    const pngPath = value.replace(/\.svg$/, ".png");
+    if (!images.has(value)) {
+      const svg = await readFile(join(root, value), "utf8");
+      const data = new Resvg(squareSvg(svg), {
+        fitTo: { mode: "width", value: LOGO_SIZE },
+      })
+        .render()
+        .asPng();
+      images.set(value, { source: value.slice(2), entry: pngPath.slice(2), data });
+    }
+    rewritten[key] = pngPath;
+  }
+  return { interface: rewritten, images: [...images.values()] };
+}
+
 export function selectPackageFiles(trackedFiles: string[]): string[] {
   return trackedFiles.filter(
     (file) => PACKAGE_FILES.has(file) || PACKAGE_DIRS.some((dir) => file.startsWith(dir)),
@@ -164,27 +223,34 @@ export async function createPackage({
   root: string;
   outFile: string;
 }): Promise<string[]> {
-  const verbatim = selectPackageFiles(await listTrackedFiles(root));
+  const source = JSON.parse(await readFile(join(root, SOURCE_MANIFEST), "utf8")) as Manifest;
+  const { interface: ui, images } = await rasterizeInterfaceSvgs(root, source.interface);
+  const manifest = toPortableManifest(source.interface ? { ...source, interface: ui } : source);
+  const mcpConfig = toPortableMcpConfig(JSON.parse(await readFile(join(root, SOURCE_MCP), "utf8")));
+
+  const rendered = new Set(images.map((image) => image.source));
+  const verbatim = selectPackageFiles(await listTrackedFiles(root)).filter(
+    (file) => !rendered.has(file),
+  );
   await mkdir(dirname(outFile), { recursive: true });
   await rm(outFile, { force: true });
   // -X drops extra file attributes so the archive is reproducible across machines.
   await run("zip", ["-X", "-q", outFile, ...verbatim], { cwd: root });
 
-  const manifest = toPortableManifest(
-    JSON.parse(await readFile(join(root, SOURCE_MANIFEST), "utf8")),
-  );
-  const mcpConfig = toPortableMcpConfig(JSON.parse(await readFile(join(root, SOURCE_MCP), "utf8")));
   const staging = await mkdtemp(join(tmpdir(), "checkly-plugin-manifest-"));
+  const generated = [PORTABLE_MANIFEST, PORTABLE_MCP, ...images.map((image) => image.entry)];
   try {
     await writeFile(join(staging, PORTABLE_MANIFEST), `${JSON.stringify(manifest, null, 2)}\n`);
     await writeFile(join(staging, PORTABLE_MCP), `${JSON.stringify(mcpConfig, null, 2)}\n`);
-    await run("zip", ["-X", "-q", resolve(outFile), PORTABLE_MANIFEST, PORTABLE_MCP], {
-      cwd: staging,
-    });
+    for (const image of images) {
+      await mkdir(dirname(join(staging, image.entry)), { recursive: true });
+      await writeFile(join(staging, image.entry), image.data);
+    }
+    await run("zip", ["-X", "-q", resolve(outFile), ...generated], { cwd: staging });
   } finally {
     await rm(staging, { recursive: true, force: true });
   }
-  return [...verbatim, PORTABLE_MANIFEST, PORTABLE_MCP];
+  return [...verbatim, ...generated];
 }
 
 async function main() {
