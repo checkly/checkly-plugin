@@ -55,10 +55,22 @@ npx plugins add checkly/checkly-plugin
 
 ### Claude Code
 
+Install the official listing from the Anthropic plugin directory, which is built into Claude Code:
+
+```
+/plugin install checkly@anthropic-plugin-directory
+```
+
+You can also add it [on claude.ai](https://claude.ai/customize/plugins/id/c94c03e6-4a16-400c-b416-242481804dd7%40anthropic-plugin-directory) to use it in Claude chat, Cowork, and Claude Code.
+
+To install from this repository instead, add it as a marketplace. Claude Code then lists it as **Checkly (GitHub)**, next to the official **Checkly**; you only need one of them.
+
 ```
 /plugin marketplace add checkly/checkly-plugin
 /plugin install checkly@checkly
 ```
+
+To go back to the official listing only, run `/plugin marketplace remove checkly`. It also uninstalls the plugin you installed from this repository.
 
 ### Cursor
 
