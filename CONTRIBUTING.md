@@ -59,7 +59,9 @@ To change the ref a synced skill tracks, edit its `source.ref` in `tooling/skill
 npm run sync
 ```
 
-The sync also runs in CI via `.github/workflows/sync.yml`, on a daily schedule plus manual `workflow_dispatch`. The workflow runs `npm run sync` against whatever refs are pinned in `skills.config.ts` and commits any changes directly to `main`. CI does not change the refs — that's a manual edit to `skills.config.ts`.
+The sync also runs in CI via `.github/workflows/sync.yml`, on a daily schedule plus manual `workflow_dispatch`. The workflow runs `npm run sync` against whatever refs are pinned in `skills.config.ts`. When a skill changed, it goes out as a patch release (see [Releasing](#releasing)): the version goes up and Verify runs before anything reaches `main`. CI does not change the refs — that's a manual edit to `skills.config.ts`.
+
+A failed sync posts to #team-ai in Slack. That needs the `SLACK_WEBHOOK` secret in this repo; without it the run only logs a warning. Run on another branch, the workflow is a rehearsal: the result lands on that branch, without a tag.
 
 ## Images
 
