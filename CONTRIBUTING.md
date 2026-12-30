@@ -59,7 +59,9 @@ To change the ref a synced skill tracks, edit its `source.ref` in `tooling/skill
 npm run sync
 ```
 
-The sync also runs in CI via `.github/workflows/sync.yml`, on a daily schedule plus manual `workflow_dispatch`. The workflow runs `npm run sync` against whatever refs are pinned in `skills.config.ts` and commits any changes directly to `main`. CI does not change the refs — that's a manual edit to `skills.config.ts`.
+The sync also runs in CI via `.github/workflows/sync.yml`, on a daily schedule plus manual `workflow_dispatch`. The workflow runs `npm run sync` against whatever refs are pinned in `skills.config.ts`. When a skill changed, it goes out as a patch release (see [Releasing](#releasing)): the version goes up and Verify runs before anything reaches `main`. CI does not change the refs — that's a manual edit to `skills.config.ts`.
+
+A failed sync posts to #team-ai in Slack. That needs the `SLACK_WEBHOOK` secret in this repo; without it the run only logs a warning. Run on another branch, the workflow is a rehearsal: the result lands on that branch, without a tag.
 
 ## Images
 
@@ -92,12 +94,20 @@ The **Check sign-in settings** workflow does this every Monday and posts to #tea
 
 If the pre-commit hook fails on `format:check`, run `npm run format` and re-stage. To bypass the hooks for a single commit (rarely needed), set `SKIP_SIMPLE_GIT_HOOKS=1`.
 
-## Version bumping
+## Releasing
 
-Each of the three plugin manifests carries its own `version` field:
+Run the **Release** workflow on `main` (Actions → Release → Run workflow) and pick `patch`, `minor` or `major`. It:
 
-- `.claude-plugin/plugin.json`
-- `.cursor-plugin/plugin.json`
-- `.plugin/plugin.json`
+1. raises the version in every file that carries it: the four plugin manifests, `tooling/package.json` and the lockfile;
+2. runs the Verify workflow on that commit, on a temporary branch;
+3. pushes the commit to `main` with the tag `v<version>`, only if Verify passed;
+4. builds the OpenAI ZIP and keeps it as an artifact of the run.
 
-Keep them in sync with the version in `tooling/package.json` when cutting a release.
+A release needs a new version number: Claude Code keeps the installed copy until `version` changes, however many commits land on `main`.
+
+What each store needs afterwards:
+
+- **Claude plugin directory:** nothing, it follows `main`.
+- **OpenAI:** upload the ZIP from the run in the [plugin dashboard](https://developers.openai.com/plugins/deploy/submission). Before a release that changes what the plugin can do, update `release_notes` in `.codex-plugin/plugin.json` in a pull request.
+
+To raise the version by hand, run `npm --prefix tooling run bump -- patch`. A test fails when the files disagree.

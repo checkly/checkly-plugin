@@ -7,18 +7,25 @@ on:
 
 permissions:
   contents: write
+  actions: write
+
+# Shared with release.yml: two runs can't race for the same version.
+concurrency:
+  group: publish
 
 jobs:
   sync:
     runs-on: ubuntu-latest
+    env:
+      SLACK_WEBHOOK: ${{ secrets.SLACK_WEBHOOK }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: tooling/.nvmrc
-          cache: npm
-          cache-dependency-path: tooling/package-lock.json
 
       - name: Install dependencies
         run: npm ci
@@ -30,7 +37,8 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Commit and push if changed
+      - name: Commit if changed
+        id: skills
         run: |
           # Stage first, then gate on the staged diff. `git diff` (no --cached)
           # ignores untracked files, so a brand-new file (a new skill, or a new
@@ -38,7 +46,7 @@ jobs:
           # committing it.
           git add skills/
           if git diff --cached --quiet skills/; then
-            echo "No skill changes — nothing to commit."
+            echo "No skill changes, nothing to release."
             exit 0
           fi
           # Canonical github-actions[bot] identity — ID 41898282 is the bot's
@@ -46,4 +54,30 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "chore: sync skills"
-          git push
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      # Installed copies only update when the version changes, so changed skills
+      # go out as a patch release, and only once Verify has passed on them.
+      - name: Release the changed skills
+        if: steps.skills.outputs.changed == 'true'
+        uses: ./.github/actions/release
+        with:
+          bump: patch
+
+      # GitHub mails a failed scheduled run only to whoever last edited the cron.
+      - name: Alert Slack
+        if: failure() && github.ref == 'refs/heads/main' && env.SLACK_WEBHOOK != ''
+        continue-on-error: true
+        uses: rtCamp/action-slack-notify@06cc13f74fa8d4d2296c09455d91e9453e4025f4 # v2.4.1
+        env:
+          SLACK_CHANNEL: team-ai
+          SLACK_USERNAME: Checkly Github Bot
+          SLACK_ICON: https://github.com/checkly.png?size=48
+          SLACK_COLOR: failure
+          SLACK_TITLE: ":red_circle: checkly-plugin: the daily skills sync failed"
+          SLACK_MESSAGE: "Skill changes from checkly-cli and docs don't reach plugin users until this is fixed: <${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}|see the run>"
+          SLACK_FOOTER: ""
+
+      - name: Warn that nobody was alerted
+        if: failure() && env.SLACK_WEBHOOK == ''
+        run: echo "::warning::This repo has no SLACK_WEBHOOK secret, so nobody was alerted in Slack."
