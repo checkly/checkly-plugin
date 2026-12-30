@@ -31,6 +31,9 @@ jobs:
         run: npm ci
         working-directory: tooling
 
+      - name: Is the Slack secret here (rehearsal only)
+        run: test -n "$SLACK_WEBHOOK" && echo 'SLACK_WEBHOOK is set' || echo 'SLACK_WEBHOOK is not set'
+
       - name: Run sync
         run: npm run sync
         working-directory: tooling

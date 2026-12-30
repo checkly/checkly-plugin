@@ -41,3 +41,5 @@ AI agents can load this skill to gain expertise in Checkly monitoring. The skill
 - [Checkly CLI Documentation](https://www.checklyhq.com/docs/cli/overview/)
 - [Checkly Constructs Reference](https://www.checklyhq.com/docs/constructs/overview/)
 - [Agent Skills Specification](https://agentskills.io/specification.md)
+
+Rehearsal line, the sync should remove it.
