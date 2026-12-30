@@ -12,13 +12,13 @@
   "scripts": {
     "sync": "node scripts/sync.ts",
     "package": "node scripts/package.ts",
-    "check:sign-in": "node scripts/check-sign-in.ts",
     "test": "node --test test/*.test.ts",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint",
     "lint:fix": "oxlint --fix",
     "format": "cd .. && tooling/node_modules/.bin/oxfmt .",
     "format:check": "cd .. && tooling/node_modules/.bin/oxfmt --check .",
+    "check:sign-in": "node scripts/check-sign-in.ts",
     "postinstall": "cd .. && tooling/node_modules/.bin/simple-git-hooks tooling/simple-git-hooks.json"
   },
   "devDependencies": {
