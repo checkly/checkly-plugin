@@ -1,0 +1,24 @@
+# Only on this scratch branch: sends one test alert with the same step as sync.yml.
+name: Slack alert test
+
+on:
+  push:
+    branches: [claude/rehearse-skills-sync]
+
+permissions: {}
+
+jobs:
+  alert:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Alert Slack
+        uses: rtCamp/action-slack-notify@06cc13f74fa8d4d2296c09455d91e9453e4025f4 # v2.4.1
+        env:
+          SLACK_WEBHOOK: ${{ secrets.SLACK_WEBHOOK }}
+          SLACK_CHANNEL: team-ai
+          SLACK_USERNAME: Checkly Github Bot
+          SLACK_ICON: https://github.com/checkly.png?size=48
+          SLACK_COLOR: good
+          SLACK_TITLE: ":white_check_mark: checkly-plugin: this is a test alert"
+          SLACK_MESSAGE: "Nothing is broken and nobody needs to do anything. Real alerts here mean that the daily skills sync or the sign-in check failed."
+          SLACK_FOOTER: ""
