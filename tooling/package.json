@@ -12,6 +12,7 @@
   "scripts": {
     "sync": "node scripts/sync.ts",
     "package": "node scripts/package.ts",
+    "bump": "node scripts/bump.ts",
     "test": "node --test test/*.test.ts",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint",

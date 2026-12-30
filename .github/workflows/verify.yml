@@ -2,6 +2,9 @@ name: Verify
 
 on:
   pull_request:
+  # The release action runs these checks on a release commit before it reaches
+  # main (see .github/actions/release).
+  workflow_dispatch:
 
 jobs:
   verify:

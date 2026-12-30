@@ -1,0 +1,114 @@
+name: Release the plugin
+description: >-
+  Raise the version, run the Verify workflow on the result, then publish it to the branch the
+  workflow runs on. On main it also tags the release. Builds the ZIP for OpenAI as an artifact.
+
+# The calling job needs a full checkout (`fetch-depth: 0`), `npm ci` in tooling/, a git identity,
+# and the permissions `contents: write` and `actions: write`.
+#
+# Nothing reaches the branch unchecked, and no bypass is needed when main requires the `verify`
+# check: GitHub accepts a direct push of a commit whose required checks have passed on another
+# branch. So the commits go to a temporary branch first, Verify runs there, and then the same
+# commits are pushed on. Verify is started by hand because pushes made with the workflow's own
+# token don't start workflows; a dispatch does.
+
+inputs:
+  bump:
+    description: patch, minor or major
+    required: true
+
+outputs:
+  version:
+    description: The released version
+    value: ${{ steps.commit.outputs.version }}
+
+runs:
+  using: composite
+  steps:
+    - name: Raise the version
+      id: commit
+      shell: bash
+      env:
+        BUMP: ${{ inputs.bump }}
+      run: |
+        set -euo pipefail
+        version=$(node tooling/scripts/bump.ts "$BUMP")
+        git commit --all --message "chore: release $version"
+        echo "version=$version" >> "$GITHUB_OUTPUT"
+        echo "branch=release/$version-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+
+    - name: Verify the release commit
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        BRANCH: ${{ steps.commit.outputs.branch }}
+      run: |
+        set -euo pipefail
+        sha=$(git rev-parse HEAD)
+        git push origin "HEAD:refs/heads/$BRANCH"
+        gh workflow run verify.yml --ref "$BRANCH"
+        # The dispatch doesn't return the run it started, so look it up by commit.
+        run=""
+        for _ in $(seq 1 30); do
+          run=$(gh run list --workflow verify.yml --commit "$sha" --json databaseId --jq '.[0].databaseId // empty')
+          [ -n "$run" ] && break
+          sleep 4
+        done
+        if [ -z "$run" ]; then
+          echo "::error::Verify did not start for $sha"
+          exit 1
+        fi
+        for _ in $(seq 1 90); do
+          result=$(gh run view "$run" --json status,conclusion --jq '.status + " " + .conclusion')
+          case "$result" in
+            "completed success") exit 0 ;;
+            completed*) break ;;
+          esac
+          sleep 10
+        done
+        echo "::error::Verify ended with '$result': $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$run"
+        exit 1
+
+    - name: Publish
+      shell: bash
+      env:
+        VERSION: ${{ steps.commit.outputs.version }}
+      run: |
+        set -euo pipefail
+        # A run on another branch is a rehearsal: it lands there, without a tag.
+        if [ "$GITHUB_REF" = "refs/heads/main" ]; then
+          git tag --annotate "v$VERSION" --message "v$VERSION"
+          git push --atomic origin HEAD:refs/heads/main "refs/tags/v$VERSION"
+        else
+          git push origin "HEAD:$GITHUB_REF"
+        fi
+
+    - name: Delete the temporary branch
+      if: always() && steps.commit.outputs.branch
+      shell: bash
+      env:
+        BRANCH: ${{ steps.commit.outputs.branch }}
+      run: git push origin --delete "$BRANCH" || echo "::warning::Could not delete $BRANCH"
+
+    - name: Build the ZIP for OpenAI
+      shell: bash
+      run: npm --prefix tooling run package
+
+    - name: Keep the ZIP
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: checkly-plugin-${{ steps.commit.outputs.version }}
+        path: dist/*.zip
+        if-no-files-found: error
+
+    - name: Summarize
+      shell: bash
+      env:
+        VERSION: ${{ steps.commit.outputs.version }}
+      run: |
+        {
+          echo "Released $VERSION to \`$GITHUB_REF_NAME\`."
+          echo
+          echo "- Claude: the plugin directory picks up main by itself."
+          echo "- OpenAI: download the ZIP from this run's artifacts and upload it in the plugin dashboard."
+        } >> "$GITHUB_STEP_SUMMARY"

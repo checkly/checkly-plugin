@@ -82,12 +82,20 @@ claude plugin validate . --profile directory
 
 If the pre-commit hook fails on `format:check`, run `npm run format` and re-stage. To bypass the hooks for a single commit (rarely needed), set `SKIP_SIMPLE_GIT_HOOKS=1`.
 
-## Version bumping
+## Releasing
 
-Each of the three plugin manifests carries its own `version` field:
+Run the **Release** workflow on `main` (Actions → Release → Run workflow) and pick `patch`, `minor` or `major`. It:
 
-- `.claude-plugin/plugin.json`
-- `.cursor-plugin/plugin.json`
-- `.plugin/plugin.json`
+1. raises the version in every file that carries it: the four plugin manifests, `tooling/package.json` and the lockfile;
+2. runs the Verify workflow on that commit, on a temporary branch;
+3. pushes the commit to `main` with the tag `v<version>`, only if Verify passed;
+4. builds the OpenAI ZIP and keeps it as an artifact of the run.
 
-Keep them in sync with the version in `tooling/package.json` when cutting a release.
+A release needs a new version number: Claude Code keeps the installed copy until `version` changes, however many commits land on `main`.
+
+What each store needs afterwards:
+
+- **Claude plugin directory:** nothing, it follows `main`.
+- **OpenAI:** upload the ZIP from the run in the [plugin dashboard](https://developers.openai.com/plugins/deploy/submission). Before a release that changes what the plugin can do, update `release_notes` in `.codex-plugin/plugin.json` in a pull request.
+
+To raise the version by hand, run `npm --prefix tooling run bump -- patch`. A test fails when the files disagree.
