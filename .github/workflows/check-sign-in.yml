@@ -1,0 +1,54 @@
+name: Check sign-in settings
+
+# Compares the sign-in settings kept by hand in tooling/scripts/package.ts and .mcp.json with the
+# ones Checkly publishes. Not part of Verify: a change on the server must not block a pull request.
+on:
+  schedule:
+    - cron: "0 7 * * 1"
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .mcp.json
+      - tooling/scripts/package.ts
+      - tooling/scripts/check-sign-in.ts
+      - .github/workflows/check-sign-in.yml
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      SLACK_WEBHOOK: ${{ secrets.SLACK_WEBHOOK }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: tooling/.nvmrc
+
+      - name: Install dependencies
+        run: npm ci
+        working-directory: tooling
+
+      - name: Compare with the published settings
+        run: npm run check:sign-in
+        working-directory: tooling
+
+      - name: Alert Slack
+        if: failure() && github.event_name == 'schedule' && env.SLACK_WEBHOOK != ''
+        continue-on-error: true
+        uses: rtCamp/action-slack-notify@06cc13f74fa8d4d2296c09455d91e9453e4025f4 # v2.4.1
+        env:
+          SLACK_CHANNEL: team-ai
+          SLACK_USERNAME: Checkly Github Bot
+          SLACK_ICON: https://github.com/checkly.png?size=48
+          SLACK_COLOR: failure
+          SLACK_TITLE: ":warning: checkly-plugin: the sign-in settings are out of date"
+          SLACK_MESSAGE: "The MCP server's permissions or sign-in settings changed. Update the plugin before the next OpenAI upload: <${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}|see what differs>"
+          SLACK_FOOTER: ""
+
+      - name: Warn that nobody was alerted
+        if: failure() && github.event_name == 'schedule' && env.SLACK_WEBHOOK == ''
+        run: echo "::warning::This repo has no SLACK_WEBHOOK secret, so nobody was alerted in Slack."
