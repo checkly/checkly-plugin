@@ -19,6 +19,7 @@
     "lint:fix": "oxlint --fix",
     "format": "cd .. && tooling/node_modules/.bin/oxfmt .",
     "format:check": "cd .. && tooling/node_modules/.bin/oxfmt --check .",
+    "check:sign-in": "node scripts/check-sign-in.ts",
     "postinstall": "cd .. && tooling/node_modules/.bin/simple-git-hooks tooling/simple-git-hooks.json"
   },
   "devDependencies": {

@@ -124,9 +124,9 @@ export function toPortableManifest(manifest: Manifest): Manifest {
  * defaults when you go live". Staged without them, reconnecting failed on
  * Checkly's sign-in page; the likely cause is the missing `resource`, which
  * gives the `checkly:*` scopes their audience. Keep these in step with the two
- * discovery documents.
+ * discovery documents; `check-sign-in.ts` compares them every week.
  */
-const DISCOVERED_AUTH = {
+export const DISCOVERED_AUTH = {
   resource: "https://api.checklyhq.com/mcp",
   authorizationServerBase: "https://auth.checklyhq.com/",
   scopesSupported: [
@@ -185,6 +185,12 @@ const DISCOVERED_AUTH = {
   ],
 };
 
+/** Where OpenAI sends people to sign in, from the same documents. */
+export const SIGN_IN_ENDPOINTS = {
+  authorizationUrl: "https://auth.checklyhq.com/authorize",
+  tokenUrl: "https://auth.checklyhq.com/oauth/token",
+};
+
 export function toPortableMcpConfig(config: McpConfig): McpConfig {
   const mcpServers = Object.fromEntries(
     Object.entries(config.mcpServers).map(([name, { type, scopes, ...server }]) => [
@@ -198,8 +204,7 @@ export function toPortableMcpConfig(config: McpConfig): McpConfig {
                 "com.openai": {
                   auth: {
                     type: "oauth",
-                    authorizationUrl: "https://auth.checklyhq.com/authorize",
-                    tokenUrl: "https://auth.checklyhq.com/oauth/token",
+                    ...SIGN_IN_ENDPOINTS,
                     client: { mode: "cimd" },
                     baseScopes: scopes,
                     defaultScopes: [],

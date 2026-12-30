@@ -75,6 +75,16 @@ To run the plugin directory's local checks:
 claude plugin validate . --profile directory
 ```
 
+## Sign-in settings
+
+The OpenAI ZIP repeats the sign-in settings and scopes that Checkly publishes, because the portal treats any it doesn't find as removed. They're kept by hand in `tooling/scripts/package.ts`, and `.mcp.json` lists the scopes the plugin asks for. To compare both with the published ones:
+
+```bash
+npm --prefix tooling run check:sign-in
+```
+
+The **Check sign-in settings** workflow does this every Monday and posts to #team-ai in Slack when something differs (that needs the `SLACK_WEBHOOK` secret in this repo). When the MCP server gets a new scope, add it to `scopesSupported`, and either to `.mcp.json` or to `LEFT_OUT_SCOPES` in `tooling/scripts/check-sign-in.ts`.
+
 ## Git hooks
 
 `simple-git-hooks` installs two hooks, wired up automatically by the `postinstall` script the first time you run `npm install` in `tooling/`. The hook commands live in `tooling/simple-git-hooks.json`; git runs them from the repo root, so they call into `tooling/`:
